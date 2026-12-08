@@ -11,20 +11,34 @@ Properties → Compatibility → **"Wine 26.3 Self-built + D3DMetal"**.
 |---|---|---|
 | Wine 11.0 (CrossOver 26.3.0) | [crossover-sources-26.3.0.tar.gz](https://media.codeweavers.com/pub/crossover/source/crossover-sources-26.3.0.tar.gz) from CodeWeavers | LGPL |
 | FreeType 2.13.3 | same source package | FreeType License |
-| D3DMetal | [Game Porting Toolkit – Evaluation environment for Windows games](https://developer.apple.com/games/game-porting-toolkit/), free Apple ID required | Apple, **not included in this repository** |
+| GnuTLS 3.8.14, Nettle 4.0, GMP 6.3.0, libtasn1 4.21.0 | GNU / GnuPG download servers (see [`build-tls.sh`](build-tls.sh)) | LGPL |
+| D3DMetal | [Game Porting Toolkit – Evaluation environment for Windows games](https://developer.apple.com/games/game-porting-toolkit/), free Apple ID required | Apple, **not in the source tree**; the prebuilt release carries it unmodified under Apple's license (non-commercial only) |
 | NotProton components (dylib, lsteamclient, steam.exe shim, fonts) | official [v1.3.0 release](https://github.com/NotProtonNot/NotProton/releases/tag/v1.3.0) | see `LICENSE*`, `NOTICE` |
 
 The CrossOver license check is unchanged. It is skipped only when the Wine loader has exactly
 the hash of this self-built runner, which a real CrossOver install never has.
 
-## Requirements
+## Prebuilt download
+
+The [Releases](../../releases) page has both apps ready to use:
+`NotProton-selfbuilt.zip` and `Wine-NotProton.zip`. Unzip both into `/Applications`, then
+follow **Setup** below. They are signed ad hoc, so on first open right-click → **Open**
+(or allow them under System Settings → Privacy & Security).
+
+The runner includes Apple's D3DMetal, which Apple allows to be passed on for non-commercial
+use only (`lib64/apple_gptk/License.rtf` in the bundle). The license and source notices for
+Wine and the other libraries are in `share/licenses` inside the bundle.
+
+## Building it yourself
+
+### Requirements
 
 - Apple Silicon Mac, macOS 15 or later (tested on macOS 27.2)
 - Xcode (App Store) and Homebrew
 - Steam for macOS
 - Apple's "Evaluation environment for Windows games" DMG (tested with 4.0 beta 3; 3.0 should work too)
 
-## Building
+### Build
 
 ```bash
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
@@ -55,7 +69,7 @@ NotProton source:
 
 Wine:
 - [`patches/0001-win32u-vulkan-soname-fallback.patch`](patches/0001-win32u-vulkan-soname-fallback.patch): without MoltenVK, CrossOver's `vulkan.c` does not compile otherwise
-- FreeType is loaded through `@rpath` (see `build-wine.sh`)
+- FreeType and GnuTLS are loaded through `@rpath` (see `build-wine.sh`); GnuTLS and its dependencies are built by [`build-tls.sh`](build-tls.sh), so HTTPS, schannel and bcrypt work (needed for online features in games)
 - The loader is signed with [`wine-loader.entitlements`](wine-loader.entitlements), the same kind of entitlements CrossOver's loader carries. NotProton adds the dyld entitlement on top.
 
 ## If the hashes don't match
@@ -76,9 +90,9 @@ into `SupportedRunner.swift` and `NtdllPatcher.swift`, and copy the `.bin` files
 
 ## Status and limits
 
-- Tested: Wine starts, 32- and 64-bit programs run, FreeType loads, a D3D11 test program creates a device through D3DMetal (feature level 11_0). All 618 app tests pass.
+- Tested: Wine starts, 32- and 64-bit programs run, FreeType loads, a D3D11 test program creates a device through D3DMetal (feature level 11_0), an HTTPS request through WinHTTP returns 200. All 618 app tests pass.
 - Rosetta (x86_64) only, **no FEX**. The CrossOver preview builds have no published source.
-- Built without GnuTLS and without Vulkan (so no DXVK/MoltenVK). DirectX 9/10 and 32-bit games use WineD3D (OpenGL).
+- Built without Vulkan (so no DXVK/MoltenVK). DirectX 9/10 and 32-bit games use WineD3D (OpenGL).
 - Valve Anti-Cheat is not supported, same as upstream.
 - Automatic updates are turned off in the app, since the official update does not know the self-built runner.
 

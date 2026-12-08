@@ -324,7 +324,7 @@ enum SupportedRunners {
             releaseVersion: "26.3-selfbuilt",
             flavor: nil,
             // Signed with selfbuilt/wine-loader.entitlements, as CrossOver's loader is.
-            loaderSHA256: "44604b6c1b2bffba4957536f9a03f87d89acec71bf15017d8364cb3582a0d399",
+            loaderSHA256: "06bb21fdbaff139635a1f1e435d553c8796e56f0b267f3315e8f173e00a45f3b",
             cleanNtdll: [
                 .x86_64Windows: "84c54b75a15589a3c08dc6b8bae763085cef7ffc5915f51a822edafee224b641",
                 .i386Windows: "a50f0ee951b18eb4dbdf46393f746121d82babef8a5afcc7c5491769296d1435",

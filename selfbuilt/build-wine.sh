@@ -91,6 +91,10 @@ if [ ! -f "$ft/lib/libfreetype.6.dylib" ]; then
     codesign -f -s - "$ft/lib/libfreetype.6.dylib"
 fi
 
+say "GnuTLS x86_64"
+WORK="$WORK" "$here/build-tls.sh" >/dev/null
+tls="$WORK/tls-install"
+
 say "Wine x86_64 + i386 (wow64)"
 mkdir -p "$WORK/build64"
 (
@@ -98,17 +102,22 @@ mkdir -p "$WORK/build64"
     PKG_CONFIG_LIBDIR=/nonexistent \
     CC="/usr/bin/clang -arch x86_64" CXX="/usr/bin/clang++ -arch x86_64" OBJC="/usr/bin/clang -arch x86_64" \
     FREETYPE_CFLAGS="-I$ft/include/freetype2" FREETYPE_LIBS="-L$ft/lib -lfreetype" \
+    GNUTLS_CFLAGS="-I$tls/include" GNUTLS_LIBS="-L$tls/lib -lgnutls" \
         "$src/configure" --host=x86_64-apple-darwin --with-wine-tools=../tools \
-        --prefix="$WORK/install" --enable-archs=i386,x86_64 --without-x --without-gnutls --disable-tests \
+        --prefix="$WORK/install" --enable-archs=i386,x86_64 --without-x --disable-tests \
         >configure.log
+    grep -q '^#define SONAME_LIBGNUTLS' include/config.h || { echo "configure found no GnuTLS" >&2; exit 1; }
     # Wine dlopens a bare name, which dyld doesn't resolve against @rpath. FreeType
-    # sits beside the unix libraries, whose rpath is @loader_path/.
-    sed -i '' 's|#define SONAME_LIBFREETYPE "libfreetype.6.dylib"|#define SONAME_LIBFREETYPE "@rpath/libfreetype.6.dylib"|' include/config.h
+    # and GnuTLS sit beside the unix libraries, whose rpath is @loader_path/.
+    sed -i '' -E 's,#define SONAME_LIB(FREETYPE|GNUTLS) "(lib[^"/]*)",#define SONAME_LIB\1 "@rpath/\2",' include/config.h
     make -j"$(sysctl -n hw.ncpu)" >make.log
     rm -rf "$WORK/install"
     make install -j"$(sysctl -n hw.ncpu)" >install.log
 )
 cp "$ft/lib/libfreetype.6.dylib" "$WORK/install/lib/wine/x86_64-unix/"
+for l in libgnutls.30 libtasn1.6 libhogweed.7 libnettle.9 libgmp.10; do
+    cp -L "$tls/lib/$l.dylib" "$WORK/install/lib/wine/x86_64-unix/"
+done
 # NotProton extends the loader's entitlements with the dyld one, so it has to carry
 # CrossOver's set to begin with.
 codesign -f -s - --entitlements "$here/wine-loader.entitlements" "$WORK/install/lib/wine/x86_64-unix/wine"
@@ -142,6 +151,9 @@ ditto "$mnt/redist/lib/" "$root/lib64/apple_gptk/"
     ln -sf ../../../lib64/apple_gptk/external/libd3dshared.dylib x86_64-unix/libd3dshared.dylib
     ln -sf ../../../lib64/apple_gptk/external/D3DMetal.framework x86_64-unix/D3DMetal.framework
 )
+
+say "licenses"
+WORK="$WORK" "$here/licenses.sh" "$app" "$mnt"
 
 say "hashes (compare with SupportedRunner.swift, entry 26.3.0.0-selfbuilt)"
 shasum -a 256 "$root/lib/wine/x86_64-unix/wine" \
