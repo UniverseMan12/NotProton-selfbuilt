@@ -1,6 +1,6 @@
 # NotProton
 
-> **Diese Kopie:** angepasst für einen selbst gebauten Wine-Runner (CrossOver-26.3-Quellcode, LGPL) mit Apples D3DMetal, ohne CrossOver-Kauf. Anleitung und Details: [selfbuilt/README.md](selfbuilt/README.md). Original: [NotProtonNot/NotProton](https://github.com/NotProtonNot/NotProton).
+> **This copy:** modified for a self-built Wine runner (CrossOver 26.3 sources, LGPL) with Apple's D3DMetal, no CrossOver purchase needed. Instructions and details: [selfbuilt/README.md](selfbuilt/README.md). Upstream: [NotProtonNot/NotProton](https://github.com/NotProtonNot/NotProton).
 
 NotProton enables the Steam Play experience from Linux Steam in the macOS Steam client.
 

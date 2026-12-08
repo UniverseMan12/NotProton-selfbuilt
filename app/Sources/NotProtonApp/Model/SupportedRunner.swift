@@ -323,7 +323,8 @@ enum SupportedRunners {
             bundleVersion: "26.3.0.0-selfbuilt",
             releaseVersion: "26.3-selfbuilt",
             flavor: nil,
-            loaderSHA256: "6f2691a9fa2ca46c17ee6a5c9de2ea06d3842eb19b4dbd53da65fcaa40bd8c50",
+            // Signed with selfbuilt/wine-loader.entitlements, as CrossOver's loader is.
+            loaderSHA256: "44604b6c1b2bffba4957536f9a03f87d89acec71bf15017d8364cb3582a0d399",
             cleanNtdll: [
                 .x86_64Windows: "84c54b75a15589a3c08dc6b8bae763085cef7ffc5915f51a822edafee224b641",
                 .i386Windows: "a50f0ee951b18eb4dbdf46393f746121d82babef8a5afcc7c5491769296d1435",
@@ -333,7 +334,7 @@ enum SupportedRunners {
                 .i386Windows: "01a0a95bcf9ac7bebb2e155c96ba258825c954f91607e01c402b8dcef6fc7622",
             ],
             tools: [
-                CompatTool(name: "notproton-selfbuilt", flavor: .rosetta, display: "Wine 26.3 Eigenbau + D3DMetal"),
+                CompatTool(name: "notproton-selfbuilt", flavor: .rosetta, display: "Wine 26.3 Self-built + D3DMetal"),
             ],
             selfBuilt: true
         ),

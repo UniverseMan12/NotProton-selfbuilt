@@ -1,30 +1,30 @@
-# NotProton mit eigenem Wine + D3DMetal (ohne CrossOver)
+# NotProton with a self-built Wine + D3DMetal (no CrossOver)
 
-Dieses Repository ist eine angepasste Version von [NotProton 1.3.0](https://github.com/NotProtonNot/NotProton).
-Mit ihr funktioniert NotProton mit einem **selbst gebauten Wine** statt mit einer gekauften
-CrossOver-Installation. Windows-Spiele starten dann wie unter Linux direkt im macOS-Steam,
-über Eigenschaften → Kompatibilität → **„Wine 26.3 Eigenbau + D3DMetal“**.
+This repository is a modified version of [NotProton 1.3.0](https://github.com/NotProtonNot/NotProton)
+that works with a **self-built Wine** instead of a purchased CrossOver install. Windows games
+launch straight from macOS Steam, the way Steam Play works on Linux, via
+Properties → Compatibility → **"Wine 26.3 Self-built + D3DMetal"**.
 
-Es wird **keine CrossOver-Lizenz umgangen** und **keine CrossOver-Binärdatei** verwendet:
+**No CrossOver license is bypassed** and **no CrossOver binary is used**:
 
-| Teil | Herkunft | Lizenz |
+| Part | Source | License |
 |---|---|---|
-| Wine 11.0 (CrossOver 26.3.0) | [crossover-sources-26.3.0.tar.gz](https://media.codeweavers.com/pub/crossover/source/crossover-sources-26.3.0.tar.gz) von CodeWeavers | LGPL |
-| FreeType 2.13.3 | aus demselben Quellpaket | FreeType License |
-| D3DMetal | [Game Porting Toolkit – Evaluation environment for Windows games](https://developer.apple.com/games/game-porting-toolkit/), kostenlose Apple-ID nötig | Apple, **nicht in diesem Repo enthalten** |
-| NotProton-Komponenten (dylib, lsteamclient, steam.exe-Shim, Schriften) | offizielles [Release v1.3.0](https://github.com/NotProtonNot/NotProton/releases/tag/v1.3.0) | siehe `LICENSE*`, `NOTICE` |
+| Wine 11.0 (CrossOver 26.3.0) | [crossover-sources-26.3.0.tar.gz](https://media.codeweavers.com/pub/crossover/source/crossover-sources-26.3.0.tar.gz) from CodeWeavers | LGPL |
+| FreeType 2.13.3 | same source package | FreeType License |
+| D3DMetal | [Game Porting Toolkit – Evaluation environment for Windows games](https://developer.apple.com/games/game-porting-toolkit/), free Apple ID required | Apple, **not included in this repository** |
+| NotProton components (dylib, lsteamclient, steam.exe shim, fonts) | official [v1.3.0 release](https://github.com/NotProtonNot/NotProton/releases/tag/v1.3.0) | see `LICENSE*`, `NOTICE` |
 
-Die Lizenzprüfung für CrossOver bleibt unverändert. Sie wird nur übersprungen, wenn der
-Wine-Loader exakt den Hash dieses Eigenbaus hat. Ein echtes CrossOver hat diesen Hash nie.
+The CrossOver license check is unchanged. It is skipped only when the Wine loader has exactly
+the hash of this self-built runner, which a real CrossOver install never has.
 
-## Voraussetzungen
+## Requirements
 
-- Mac mit Apple Silicon, macOS 15 oder neuer (getestet auf macOS 27.2)
-- Xcode (App Store) und Homebrew
-- Steam für macOS
-- Die DMG „Evaluation environment for Windows games“ von Apple (getestet mit 4.0 beta 3; 3.0 sollte auch gehen)
+- Apple Silicon Mac, macOS 15 or later (tested on macOS 27.2)
+- Xcode (App Store) and Homebrew
+- Steam for macOS
+- Apple's "Evaluation environment for Windows games" DMG (tested with 4.0 beta 3; 3.0 should work too)
 
-## Bauen
+## Building
 
 ```bash
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
@@ -32,48 +32,54 @@ selfbuilt/build-wine.sh ~/Downloads/Evaluation_environment_for_Windows_games_4.0
 selfbuilt/build-app.sh
 ```
 
-Ergebnis in `wine-build/`:
-- `Wine NotProton.app`: der Runner (ca. 1,5 GB), nach `/Applications` verschieben
-- `app-out/NotProton.app`: die angepasste NotProton-App, nach `/Applications` verschieben und öffnen
+Output in `wine-build/`:
+- `Wine NotProton.app`: the runner (about 1.5 GB). Move it to `/Applications`.
+- `app-out/NotProton.app`: the modified NotProton app, English only. Move it to `/Applications` and open it.
 
-Danach in NotProton Steam einrichten, den Runner „Wine 26.3 Eigenbau + D3DMetal“ einrichten
-und ihn in Steam pro Spiel unter Eigenschaften → Kompatibilität auswählen.
+## Setup
 
-## Was geändert wurde
+1. Open NotProton. If installing fails with a permission error, allow NotProton under
+   System Settings → Privacy & Security → App Management.
+2. Click **Download Valve binaries**, then **Install** (or **Update**) for NotProton in Steam.
+3. Under CrossOver, set up (or **Repair**) **Wine NotProton**.
+4. In Steam, pick **"Wine 26.3 Self-built + D3DMetal"** for a game under Properties → Compatibility.
 
-Am NotProton-Quellcode:
-- [`SupportedRunner.swift`](../app/Sources/NotProtonApp/Model/SupportedRunner.swift): neuer Runner-Eintrag `26.3.0.0-selfbuilt` mit den Hashes des Eigenbaus, Feld `selfBuilt`
-- [`NtdllPatcher.swift`](../app/Sources/NotProtonApp/Model/NtdllPatcher.swift): Patch-Stellen für die eigene `ntdll.dll` (x86_64 und i386)
-- [`CrossOverLicense.swift`](../app/Sources/NotProtonApp/Model/CrossOverLicense.swift): keine Lizenzprüfung für den Eigenbau (Erkennung über den Loader-Hash)
-- [`CrossOverSource.swift`](../app/Sources/NotProtonApp/Model/CrossOverSource.swift): findet `Wine NotProton.app` in `/Applications`
-- [`Package.swift`](../app/Package.swift) und `Resources/detour2-selfbuilt.bin`, `detour32-selfbuilt.bin`: die mit `ntdll-patch/build.sh` und `build32.sh` erzeugten Patch-Payloads
+## What was changed
 
-Am Wine-Quellcode: [`patches/0001-win32u-vulkan-soname-fallback.patch`](patches/0001-win32u-vulkan-soname-fallback.patch).
-Ohne MoltenVK bricht CrossOvers `vulkan.c` sonst beim Kompilieren ab. Außerdem wird FreeType
-über `@rpath` geladen (siehe `build-wine.sh`).
+NotProton source:
+- [`SupportedRunner.swift`](../app/Sources/NotProtonApp/Model/SupportedRunner.swift): new runner entry `26.3.0.0-selfbuilt` pinned to the self-built hashes, `selfBuilt` flag
+- [`NtdllPatcher.swift`](../app/Sources/NotProtonApp/Model/NtdllPatcher.swift): hook sites for the self-built `ntdll.dll` (x86_64 and i386)
+- [`CrossOverLicense.swift`](../app/Sources/NotProtonApp/Model/CrossOverLicense.swift): no license check for the self-built runner (matched by loader hash)
+- [`CrossOverSource.swift`](../app/Sources/NotProtonApp/Model/CrossOverSource.swift): finds `Wine NotProton.app` in `/Applications`
+- [`Package.swift`](../app/Package.swift) and `Resources/detour2-selfbuilt.bin`, `detour32-selfbuilt.bin`: patch payloads built with `ntdll-patch/build.sh` and `build32.sh`
 
-## Wenn die Hashes nicht passen
+Wine:
+- [`patches/0001-win32u-vulkan-soname-fallback.patch`](patches/0001-win32u-vulkan-soname-fallback.patch): without MoltenVK, CrossOver's `vulkan.c` does not compile otherwise
+- FreeType is loaded through `@rpath` (see `build-wine.sh`)
+- The loader is signed with [`wine-loader.entitlements`](wine-loader.entitlements), the same kind of entitlements CrossOver's loader carries. NotProton adds the dyld entitlement on top.
 
-Ein anderer Compiler oder eine andere mingw-Version erzeugt andere Dateien. Dann:
+## If the hashes don't match
+
+A different compiler or mingw version produces different files. In that case:
 
 ```bash
-python3 ntdll-patch/resolve.py "wine-build/Wine NotProton.app/Contents/SharedSupport/CrossOver/lib/wine/x86_64-windows/ntdll.dll" \
-                               "wine-build/Wine NotProton.app/Contents/SharedSupport/CrossOver/lib/wine/i386-windows/ntdll.dll"
-sh ntdll-patch/build.sh   <x86_64 ntdll.dll> selfbuilt
-sh ntdll-patch/build32.sh <i386 ntdll.dll>   selfbuilt
-python3 ntdll-patch/apply.py <ntdll.dll> <ausgabe.dll> <detour*.bin>
+R="wine-build/Wine NotProton.app/Contents/SharedSupport/CrossOver/lib/wine"
+python3 ntdll-patch/resolve.py "$R/x86_64-windows/ntdll.dll" "$R/i386-windows/ntdll.dll"
+sh ntdll-patch/build.sh   "$R/x86_64-windows/ntdll.dll" selfbuilt
+sh ntdll-patch/build32.sh "$R/i386-windows/ntdll.dll"   selfbuilt
+python3 ntdll-patch/apply.py <ntdll.dll> <output.dll> <detour*.bin>
 ```
 
-Die neuen Werte (Hook-RVA, Cave, Payload-Hash, Hashes von sauberer und gepatchter ntdll
-sowie vom Loader) trägst du in `SupportedRunner.swift` und `NtdllPatcher.swift` ein und
-kopierst die `.bin`-Dateien nach `app/Sources/NotProtonApp/Resources/`.
+Put the new values (hook RVA, cave, payload hash, clean and patched ntdll hashes, loader hash)
+into `SupportedRunner.swift` and `NtdllPatcher.swift`, and copy the `.bin` files to
+`app/Sources/NotProtonApp/Resources/`.
 
-## Stand und Grenzen
+## Status and limits
 
-- Getestet: Wine startet, 32- und 64-Bit-Programme laufen, FreeType lädt, ein D3D11-Testprogramm erstellt über D3DMetal ein Gerät (Feature-Level 11_0). Alle 618 App-Tests sind grün.
-- Nur Rosetta (x86_64), **kein FEX**. Für die CrossOver-Preview-Versionen gibt es keinen Quellcode.
-- Ohne GnuTLS und ohne Vulkan (also kein DXVK/MoltenVK). DirectX 9/10 und 32-Bit-Spiele laufen über WineD3D (OpenGL).
-- Valve Anti-Cheat wird wie im Original nicht unterstützt.
-- Automatische Updates sind in der App ausgeschaltet, weil das offizielle Update den Eigenbau nicht kennt.
+- Tested: Wine starts, 32- and 64-bit programs run, FreeType loads, a D3D11 test program creates a device through D3DMetal (feature level 11_0). All 618 app tests pass.
+- Rosetta (x86_64) only, **no FEX**. The CrossOver preview builds have no published source.
+- Built without GnuTLS and without Vulkan (so no DXVK/MoltenVK). DirectX 9/10 and 32-bit games use WineD3D (OpenGL).
+- Valve Anti-Cheat is not supported, same as upstream.
+- Automatic updates are turned off in the app, since the official update does not know the self-built runner.
 
-Inoffiziell, kein Projekt von NotProton, CodeWeavers oder Apple.
+Unofficial. Not a project of NotProton, CodeWeavers or Apple.

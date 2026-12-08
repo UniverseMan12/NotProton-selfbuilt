@@ -59,7 +59,9 @@ install_name_tool -add_rpath @executable_path/../Frameworks "$B/Contents/MacOS/N
 xcrun vtool -set-build-version macos 15.0 "$(xcrun --sdk macosx --show-sdk-version)" \
     -replace -output "$B/Contents/MacOS/NotProtonApp" "$B/Contents/MacOS/NotProtonApp"
 cp -R "$BIN/NotProtonApp_NotProtonApp.bundle" "$B/Contents/Resources/"
-cp -R "$B/Contents/Resources/NotProtonApp_NotProtonApp.bundle/Contents/Resources/"*.lproj "$B/Contents/Resources/"
+# English only: English is the development language, so dropping the translations
+# leaves every string in English regardless of the system language.
+rm -rf "$B/Contents/Resources/NotProtonApp_NotProtonApp.bundle/Contents/Resources/"*.lproj
 cp "$REL/Contents/Resources/Assets.car" "$REL/Contents/Resources/NotProton.icns" "$B/Contents/Resources/"
 diff -rq "$repo/app/Sources/NotProtonApp/Resources/payload" \
     "$B/Contents/Resources/NotProtonApp_NotProtonApp.bundle/Contents/Resources/payload"

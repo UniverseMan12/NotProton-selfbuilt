@@ -6,7 +6,7 @@
 #   ./build-wine.sh <path to Evaluation_environment_for_Windows_games_*.dmg>
 #
 # Output: $WORK/Wine NotProton.app, laid out like a CrossOver bundle. Move it to
-# /Applications and NotProton offers "Wine 26.3 Eigenbau + D3DMetal".
+# /Applications and NotProton offers "Wine 26.3 Self-built + D3DMetal".
 #
 # The ntdll and loader hashes pinned in SupportedRunner.swift are those of the build
 # this script produced on macOS 27.2 / Xcode 27.2 / mingw-w64 from Homebrew. A
@@ -109,6 +109,9 @@ mkdir -p "$WORK/build64"
     make install -j"$(sysctl -n hw.ncpu)" >install.log
 )
 cp "$ft/lib/libfreetype.6.dylib" "$WORK/install/lib/wine/x86_64-unix/"
+# NotProton extends the loader's entitlements with the dyld one, so it has to carry
+# CrossOver's set to begin with.
+codesign -f -s - --entitlements "$here/wine-loader.entitlements" "$WORK/install/lib/wine/x86_64-unix/wine"
 
 say "bundle"
 app="$WORK/Wine NotProton.app"
