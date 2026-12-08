@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleIdentifier</key>
+	<string>local.notproton.selfbuilt-wine</string>
+	<key>CFBundleName</key>
+	<string>Wine NotProton</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleVersion</key>
+	<string>26.3.0.0-selfbuilt</string>
+	<key>CFBundleShortVersionString</key>
+	<string>26.3-selfbuilt</string>
+	<key>NPSelfBuiltFrom</key>
+	<string>crossover-sources-26.3.0.tar.gz (LGPL), sha256 ac99c8ca4b3848f3e81784135f023df266b61c2345726ea55a50b3e030dd6872</string>
+</dict>
+</plist>
